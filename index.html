@@ -22,6 +22,13 @@ html.full{height:min(100lvh,calc(100% + var(--sat)));background:#fff}
 body{position:relative;display:flex;flex-direction:column}
 html.full body::before{content:"";flex:none;height:var(--sat);background:#14482F}
 html.full body::after{content:"";flex:none;height:max(0px,calc(var(--sab) - 12px));background:#fff}
+/* iPhone: the app inside already leaves room for the clock and the home bar (iOS passes those sizes into it),
+   so it gets the whole screen and only a green strip is laid behind the clock. */
+html.ios,html.ios body{background:#14482F}
+html.ios body::before{position:fixed;left:0;right:0;top:0;z-index:5;pointer-events:none}
+html.ios body::after{display:none}
+html.ios iframe{height:calc(100% + max(0px,var(--sab) - 22px))} /* trims spare white under the menu labels */
+html.ios main{margin:0 env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px)}
 main{position:relative;flex:1;min-height:0;background:#F5F5F0}
 iframe{position:absolute;inset:0;display:block;width:100%;height:100%;border:0;opacity:0;transition:opacity .25s}
 .on iframe{opacity:1}
@@ -35,7 +42,7 @@ iframe{position:absolute;inset:0;display:block;width:100%;height:100%;border:0;o
 @keyframes turn{to{transform:rotate(1turn)}}
 @media(prefers-reduced-motion:reduce){iframe{transition:none}#wait i{animation-duration:2.4s}}
 </style>
-<script>if(navigator.standalone===true||['fullscreen','standalone'].some(function(m){return matchMedia('(display-mode:'+m+')').matches}))document.documentElement.classList.add('full')</script>
+<script>if(navigator.standalone===true||['fullscreen','standalone'].some(function(m){return matchMedia('(display-mode:'+m+')').matches}))document.documentElement.classList.add('full');if(navigator.standalone===true)document.documentElement.classList.add('ios')</script>
 </head>
 <body>
 <main id="main">
