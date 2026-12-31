@@ -2,7 +2,7 @@
   "name": "West Rizal Publisher Report",
   "short_name": "West Rizal",
   "id": "./",
-  "start_url": "./",
+  "start_url": "./?v=3",
   "scope": "./",
   "display": "fullscreen",
   "display_override": [

@@ -37,22 +37,31 @@ iframe{position:absolute;inset:0;display:block;width:100%;height:100%;border:0;o
 #wait img{width:88px;height:88px;border-radius:20px}
 #wait p{margin:0;color:#5C635B;font-size:15px;max-width:280px}
 #wait i{width:22px;height:22px;border:2.5px solid #DDDFD6;border-top-color:#1F6B47;border-radius:50%;animation:turn .8s linear infinite}
+#ver{position:absolute;left:0;right:0;bottom:calc(24px + var(--sab));color:#5C635B;font-size:12px}
 #wait button{min-height:48px;padding:0 24px;border:0;border-radius:12px;background:#1F6B47;color:#fff;font:600 15px/1 inherit;font-family:inherit}
 [hidden]{display:none!important}
 @keyframes turn{to{transform:rotate(1turn)}}
 @media(prefers-reduced-motion:reduce){iframe{transition:none}#wait i{animation-duration:2.4s}}
 </style>
-<script>if(navigator.standalone===true||['fullscreen','standalone'].some(function(m){return matchMedia('(display-mode:'+m+')').matches}))document.documentElement.classList.add('full');if(navigator.standalone===true)document.documentElement.classList.add('ios')</script>
+<script>if(navigator.standalone===true||['fullscreen','standalone'].some(function(m){return matchMedia('(display-mode:'+m+')').matches}))document.documentElement.classList.add('full');if(navigator.standalone===true||(document.documentElement.classList.contains('full')&&/iPhone|iPad|iPod/.test(navigator.userAgent)))document.documentElement.classList.add('ios')</script>
 </head>
 <body>
 <main id="main">
-  <div id="wait" role="status"><img src="icon-192.png" alt=""><i id="spin" aria-hidden="true"></i><p id="msg">Opening Publisher Report</p><button type="button" id="again" hidden>Try again</button></div>
+  <div id="wait" role="status"><img src="icon-192.png" alt=""><i id="spin" aria-hidden="true"></i><p id="msg">Opening Publisher Report</p><button type="button" id="again" hidden>Try again</button><small id="ver"></small></div>
 </main>
 <script>
 // Shows the admin app (Google Apps Script) full screen. Sign-in, data and passwords all stay in the app itself; this page never sees them.
 // If the app's web address ever changes, update this one line.
 var APP = 'https://script.google.com/macros/s/AKfycbz_XaOWkaJubHqU__Ii8wEzKcCT7t7Bj1XJMGskP-ut9M7ny0x7KVIKffAiuNs45es/exec';
-var main = document.getElementById('main'), timer = 0;
+var VERSION = 3; // raise this and version.json together with every change
+var main = document.getElementById('main'), timer = 0, touched = false;
+document.getElementById('ver').textContent = 'Icon page version ' + VERSION;
+// Phones keep a saved copy of this page for a while. When it opens, look for a newer one and switch to it at once.
+if (window.fetch) fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+  var tag = 'v=' + j.version;
+  if (j.version > VERSION && location.search.indexOf(tag) < 0 && !touched) location.replace('./?' + tag);
+}).catch(function () { /* no signal: keep this copy */ });
+setTimeout(function () { touched = true; }, 6000); // after that someone may be signing in, so never reload
 function $(id) { return document.getElementById(id); }
 function say(text, stuck) { $('msg').textContent = text; $('spin').hidden = !!stuck; $('again').hidden = !stuck; }
 function open_() {
