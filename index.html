@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>West Rizal Publisher Report</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#14482F">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="West Rizal">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<style>
+:root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#F5F5F0;color:#1B1F1A;font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+html.full{height:min(100lvh,calc(100% + var(--sat)));background:#fff}
+body{position:relative;display:flex;flex-direction:column}
+html.full body::before{content:"";flex:none;height:var(--sat);background:#14482F}
+html.full body::after{content:"";flex:none;height:max(0px,calc(var(--sab) - 12px));background:#fff}
+main{position:relative;flex:1;min-height:0;background:#F5F5F0}
+iframe{position:absolute;inset:0;display:block;width:100%;height:100%;border:0;opacity:0;transition:opacity .25s}
+.on iframe{opacity:1}
+#wait{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center}
+.on #wait{display:none}
+#wait img{width:88px;height:88px;border-radius:20px}
+#wait p{margin:0;color:#5C635B;font-size:15px;max-width:280px}
+#wait i{width:22px;height:22px;border:2.5px solid #DDDFD6;border-top-color:#1F6B47;border-radius:50%;animation:turn .8s linear infinite}
+#wait button{min-height:48px;padding:0 24px;border:0;border-radius:12px;background:#1F6B47;color:#fff;font:600 15px/1 inherit;font-family:inherit}
+[hidden]{display:none!important}
+@keyframes turn{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){iframe{transition:none}#wait i{animation-duration:2.4s}}
+</style>
+<script>if(navigator.standalone===true||['fullscreen','standalone'].some(function(m){return matchMedia('(display-mode:'+m+')').matches}))document.documentElement.classList.add('full')</script>
+</head>
+<body>
+<main id="main">
+  <div id="wait" role="status"><img src="icon-192.png" alt=""><i id="spin" aria-hidden="true"></i><p id="msg">Opening Publisher Report</p><button type="button" id="again" hidden>Try again</button></div>
+</main>
+<script>
+// Shows the admin app (Google Apps Script) full screen. Sign-in, data and passwords all stay in the app itself; this page never sees them.
+// If the app's web address ever changes, update this one line.
+var APP = 'https://script.google.com/macros/s/AKfycbz_XaOWkaJubHqU__Ii8wEzKcCT7t7Bj1XJMGskP-ut9M7ny0x7KVIKffAiuNs45es/exec';
+var main = document.getElementById('main'), timer = 0;
+function $(id) { return document.getElementById(id); }
+function say(text, stuck) { $('msg').textContent = text; $('spin').hidden = !!stuck; $('again').hidden = !stuck; }
+function open_() {
+  var old = main.querySelector('iframe');
+  if (old) old.remove();
+  main.classList.remove('on');
+  clearTimeout(timer);
+  if (navigator.onLine === false) { say('No signal. Connect to the internet, then try again.', true); return; }
+  say('Opening Publisher Report', false);
+  var f = document.createElement('iframe');
+  f.title = 'West Rizal Publisher Report';
+  f.allow = 'clipboard-write; fullscreen; web-share';
+  f.onload = function () { clearTimeout(timer); main.classList.add('on'); };
+  f.src = APP;
+  main.appendChild(f);
+  timer = setTimeout(function () { say('This is taking longer than usual. Check your signal, then try again.', true); }, 25000);
+}
+$('again').onclick = open_;
+addEventListener('online', function () { if (!main.querySelector('iframe')) open_(); });
+open_();
+</script>
+</body>
+</html>
